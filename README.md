@@ -17,16 +17,6 @@ Android 手机画面通过局域网传到 Windows 电脑，供 OBS 作为“浏�
 
 手机页面需保持打开，尽量让屏幕常亮。当前版本只传视频；麦克风可直接在 OBS 中添加电脑音频输入采集。网络不稳定时可在手机页面降为 640 宽、20 FPS，或优先使用 5 GHz Wi-Fi。
 
-## 分享给其他人
-
-发送 [PhoneCameraBridge-0.3.3-win-x64.zip](dist/PhoneCameraBridge-0.3.3-win-x64.zip) 即可。对方解压后运行其中的 EXE，按 `Readme.txt` 设置手机和 OBS。不需要发送整个 `dist` 文件夹；其中混有旧版本和本机运行缓存。每台电脑都会自行生成证书及手机配对密钥，分享包不包含这些个人数据。需要重新生成分享包时，运行 `powershell.exe -ExecutionPolicy Bypass -File .\scripts\Build-SharePackage.ps1`。
-
-## 从源码运行或重新打包
-
-原来的 Node.js 原型仍可使用：安装 Node.js 20 或更新版本，在项目目录运行 `powershell.exe -ExecutionPolicy Bypass -File .\Start-Bridge.ps1`。此方式需要保持 PowerShell 窗口打开。
-
-桌面版使用 .NET 9 SDK 构建。在项目目录运行 `powershell.exe -ExecutionPolicy Bypass -File .\scripts\Build-Desktop.ps1`，生成 `dist\PhoneCameraBridge.exe`。网页发送端位于 `public`，桌面程序源码位于 `desktop\PhoneCameraBridge`。
-
 ## 限制与排查
 
 - 手机网页采集摄像头需要 HTTPS。软件会生成本地自签名证书，首次访问有浏览器警告。部分手机浏览器可能仍拒绝给未信任证书的网页授予摄像头权限；如遇此情况，需使用受信任的证书或开发手机原生发送端。

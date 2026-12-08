@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>手机摄像头发送端</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0d1420; color: #eff5fb; }
+    main { width: min(640px, calc(100% - 32px)); margin: 20px auto 50px; }
+    h1 { font-size: 23px; margin: 0 0 6px; }
+    p { color: #a4b7c9; line-height: 1.5; }
+    .preview { aspect-ratio: 16/9; background: #000; border: 1px solid #314358; border-radius: 14px; overflow: hidden; margin: 18px 0; }
+    video { width: 100%; height: 100%; object-fit: contain; }
+    .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    button, select { min-height: 44px; border-radius: 9px; border: 1px solid #3c526a; padding: 10px; font: inherit; }
+    button { background: #192c3d; color: #f2f7fb; font-weight: 600; }
+    button.primary { background: #48bdd7; border-color: #48bdd7; color: #07151e; }
+    button:disabled { opacity: .4; }
+    .field { display: flex; flex-direction: column; gap: 5px; color: #a4b7c9; font-size: 14px; }
+    select { width: 100%; background: #152537; color: #f2f7fb; }
+    .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+    label.check { display: flex; align-items: center; gap: 8px; margin: 14px 0; }
+    #status { min-height: 48px; border-radius: 9px; padding: 12px; background: #192c3d; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>手机摄像头发送端</h1>
+    <p>默认使用低延迟 WebRTC。把此页加入手机书签，下次直接打开即可；电脑短暂断开时会自动重连。</p>
+    <div class="preview"><video id="preview" autoplay playsinline muted></video></div>
+    <div class="controls">
+      <button id="start" class="primary" type="button">开始发送</button>
+      <button id="stop" type="button" disabled>停止发送</button>
+      <button id="switch" type="button">切换前后摄像头</button>
+      <button id="fullscreen" type="button">全屏预览</button>
+    </div>
+    <div class="settings">
+      <label class="field">传输方式
+        <select id="mode"><option value="webrtc" selected>低延迟 WebRTC</option><option value="mjpeg">兼容模式 JPEG</option></select>
+      </label>
+      <label class="field">画面宽度
+        <select id="width"><option value="640">流畅 640</option><option value="1280" selected>清晰 1280</option><option value="1920">高清 1920</option></select>
+      </label>
+      <label class="field">目标帧率
+        <select id="fps"><option value="15">15 FPS</option><option value="20">20 FPS</option><option value="30" selected>30 FPS</option></select>
+      </label>
+    </div>
+    <label class="check"><input id="mirror" type="checkbox"> 镜像输出</label>
+    <div id="status" role="status">尚未开始</div>
+    <p>画面卡顿时，先选 640 宽、20 FPS。若 WebRTC 始终无法连接，可改用兼容模式。手机与电脑需在同一局域网；电脑局域网 IP 改变时需要更新书签。</p>
+  </main>
+  <canvas id="canvas" hidden></canvas>
+  <script src="/send.js"></script>
+</body>
+</html>

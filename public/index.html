@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>手机摄像头桥接</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0d1420; color: #edf3fa; }
+    main { width: min(900px, calc(100% - 32px)); margin: 40px auto; }
+    h1 { margin: 0 0 8px; font-size: 32px; }
+    .sub { margin: 0 0 24px; color: #9cafc7; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: #182435; border: 1px solid #2c4057; border-radius: 16px; padding: 22px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    .label { color: #8fa7c0; font-size: 13px; margin: 14px 0 5px; }
+    .url { overflow-wrap: anywhere; padding: 10px 12px; border-radius: 8px; background: #0c1725; line-height: 1.5; font-family: Consolas, monospace; font-size: 13px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; background: #41bcd8; color: #07141b; padding: 10px 14px; margin-top: 10px; font-weight: 700; }
+    p, li { line-height: 1.65; }
+    ol { padding-left: 21px; margin: 12px 0 0; }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #718095; }
+    .active .dot { background: #53d49c; box-shadow: 0 0 10px #53d49c; }
+    .muted { color: #9cafc7; font-size: 14px; }
+    .preview { aspect-ratio: 16/9; background: #05090e; border-radius: 10px; overflow: hidden; margin-top: 12px; }
+    .preview iframe { width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>手机摄像头桥接</h1>
+    <p class="sub">将手机画面传到电脑，作为 OBS 的浏览器来源使用。</p>
+    <div class="grid">
+      <section class="card">
+        <h2>1 · 手机发送</h2>
+        <p>手机与电脑连接同一局域网。用手机浏览器打开以下地址，允许摄像头访问，然后点击“开始发送”。</p>
+        <div class="label">手机地址（包含长期配对密钥，请勿公开分享）</div>
+        <div class="url" id="phoneUrl">{{PHONE_URL}}</div>
+        <button type="button" data-copy="phoneUrl">复制手机地址</button>
+        <p class="muted">首次访问会看到本地证书警告。打开后将此页加入手机书签；电脑 IP 不变时，重启软件也可继续使用原链接。</p>
+      </section>
+      <section class="card">
+        <h2>2 · OBS 采集</h2>
+        <p>在 OBS 场景里添加“浏览器”来源，把 URL 设为：</p>
+        <div class="url" id="obsUrl">{{OBS_URL}}</div>
+        <button type="button" data-copy="obsUrl">复制 OBS 地址</button>
+        <p class="muted">建议宽 1280、高 720。若其他软件也需要摄像头，在 OBS 点击“启动虚拟摄像头”。</p>
+      </section>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <section class="card">
+        <h2>连接状态</h2>
+        <div id="status" class="status"><span class="dot"></span><span>等待手机连接</span></div>
+        <p id="detail" class="muted">手机开始发送后会显示画面。</p>
+        <div class="preview"><iframe src="/obs" title="手机摄像头实时预览" allow="autoplay"></iframe></div>
+      </section>
+      <section class="card">
+        <h2>使用提示</h2>
+        <ol>
+          <li>保持电脑软件运行；源码版需保持 PowerShell 窗口运行。</li>
+          <li>保持手机页面打开、屏幕常亮，避免浏览器暂停摄像头。</li>
+          <li>如画面卡顿，手机页面选择较低分辨率或帧率。</li>
+          <li>当前版本仅传输视频，手机麦克风音频尚未接入。</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      button.addEventListener('click', async () => {
+        const value = document.getElementById(button.dataset.copy).textContent;
+        try { await navigator.clipboard.writeText(value); button.textContent = '已复制'; }
+        catch { button.textContent = '请手动选中地址复制'; }
+        setTimeout(() => button.textContent = button.dataset.copy === 'phoneUrl' ? '复制手机地址' : '复制 OBS 地址', 2200);
+      });
+    }
+    async function updateStatus() {
+      try {
+        const response = await fetch('/status', { cache: 'no-store' });
+        const data = await response.json();
+        const status = document.getElementById('status');
+        status.classList.toggle('active', data.active);
+        status.lastElementChild.textContent = data.active ? '正在接收画面' : '等待手机连接';
+        document.getElementById('detail').textContent = data.active
+          ? `已接收 ${data.frameCount} 帧 · OBS/预览连接 ${data.viewers} 个`
+          : '手机开始发送后会显示画面。';
+      } catch { document.getElementById('detail').textContent = '接收端连接已断开。'; }
+    }
+    updateStatus();
+    setInterval(updateStatus, 1000);
+  </script>
+</body>
+</html>

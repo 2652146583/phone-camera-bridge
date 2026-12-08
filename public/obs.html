@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OBS 手机摄像头来源</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; font: 20px system-ui, sans-serif; }
+    video, img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; }
+    #message { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #aebccc; }
+  </style>
+</head>
+<body>
+  <video id="video" autoplay playsinline muted></video>
+  <img id="fallback" alt="">
+  <div id="message">等待手机画面…</div>
+  <script src="/obs.js"></script>
+</body>
+</html>
